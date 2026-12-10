@@ -91,6 +91,7 @@ a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
         <div class="tab" id="tab-like" onclick="setTab('like')">いいね済み</div>
         <div class="tab" id="tab-book" onclick="setTab('book')">ブックマーク</div>
         <div class="tab" id="tab-del" onclick="setTab('del')">削除済み</div>
+        <div class="tab" id="tab-template" onclick="setTab('template')">テンプレート</div>
       </div>
     </div>
     <div class="composer"><div class="avatar">🐈‍⬛</div><input id="q" placeholder="SARフィードを検索…" oninput="syncSearch(this.value)"></div>
@@ -112,6 +113,63 @@ a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
         <li>外部サイトやRSSの転載ではなく、毎回まっさらから書き下ろす</li>
       </ul>
     </article>
+    <div id="templateView" style="display:none;padding:16px;line-height:1.7;font-size:14.5px">
+      <h2 style="margin:4px 0 8px">フィード風プロンプト・テンプレート</h2>
+      <p style="color:var(--muted)">「フィード全投稿エクスポート（2026-12-10）」のブリーフ原文と掲載方法から起こした、そのまま使えるプロンプトの型。空欄を自分のテーマに書き換えれば、同じ形のフィードを作るためのプロンプトになる。</p>
+      <h3>そのまま貼れるプロンプト</h3>
+      <div style="border:1px solid var(--border);border-radius:14px;padding:12px 14px">
+        <pre id="promptText" style="white-space:pre-wrap;font-family:inherit;margin:0">私の興味・関心に関するフィードを作成して。明確で直接的なトーンで、すばやく目を通しやすいようにして。クリックベイトは避けてください。
+
+私のフィードには、主に「　　　」の最新情報を流してください。トーンは明快で直接的に、流し読みしやすく、釣りタイトルは避けてください。
+
+対象の中心は、　　　　　　です。範囲の「最近」とは、投稿日から遡って　　　を指します。より古いもの、日付が確かめられないものは流さないでください。
+
+優先して拾う話題の例:
+-
+-
+-
+-
+-
+
+付随する内容も対象に含めてください: 　　　　　　。
+　　　　　　とのつながりが説明できるものを優先し、つながりの薄いもの、　　　　　　は後回しにしてください。
+
+書き方は、次の形に寄せてください:
+- 見出しは「何が起きたか/何の話か」が一目で分かる、結論型の日本語タイトルにする
+- 本文は2〜4行程度で、いつ・誰が・どこで発表/紹介し、何をしたのか、何が分かったのかを、具体的な数値や条件があれば添えて平易に書く。だいたい何をしたのかが分かるようにする
+- 規格番号、発表媒体、発信者のアカウント名など、要になる語は出典へのリンクとして示す
+- 出典にプレビュー画像やリンクカードがある話題では、それが伝わる形にする
+- 出典は実在を確認できたものだけを使い、リンクを作らない</pre>
+        <button class="act" style="border:1px solid var(--border);margin-top:10px" onclick="navigator.clipboard.writeText(document.getElementById('promptText').innerText).then(()=>{this.textContent='コピーしました ✓'; setTimeout(()=>this.textContent='📋 プロンプトをコピー',1500)})">📋 プロンプトをコピー</button>
+      </div>
+      <h3>1投稿の形（掲載方法）</h3>
+      <ul>
+        <li>構成要素: Kicker（短い見出しフック）／ Title（結論型タイトル）／ Category（分類ラベル）／ Why shown（表示された理由）／ 本文（Markdown、出典リンク付き、2〜4行）／ Stats（label/value の組で最大6行）／ More マーカー</li>
+        <li>並び方: 「日」単位で日付の新しい順。各日の内側は朝・昼・夕の時間帯ブロック。直近3日分は有用性順、それより古い日は公開順</li>
+        <li>重複回避: 過去の投稿と話題が重ならないよう調整する</li>
+        <li>出典: 実在を確認できた出典だけを使い、URLをでっち上げない</li>
+      </ul>
+      <h3>プロンプトでは変えられないこと</h3>
+      <ul>
+        <li>生成スケジュールはシステム側が管理する。プロンプトの文面では変えられない</li>
+        <li>ブリーフを書き換えると新しい生成が1回始まり、完成した投稿がフィードの先頭に積まれる。すでに公開された投稿は書き換わらない</li>
+        <li>フィードは外部サイトやRSSの転載ではなく、毎回ブリーフに基づいて書き下ろされる</li>
+        <li>情報源はライブのウェブ検索・SNS・接続サービス・読者の文脈（ブリーフ、プロフィール、メモリ、目標、過去の投稿）</li>
+      </ul>
+      <h3>使い方</h3>
+      <ol>
+        <li>上のプロンプトの空欄を自分のテーマで埋める</li>
+        <li>フィードのプロンプト（ブリーフ）欄に貼って保存する。保存すると新しい生成が1回走り、投稿が先頭に積まれる</li>
+        <li>方向がズレたら、ブリーフの該当行だけ直す（「○○はもっと、△△は後回し」の一行追加でも効く）</li>
+        <li>実例は元のエクスポート（全134件の原文と元のブリーフ全文）を参照</li>
+      </ol>
+      <h3>元になったもの</h3>
+      <ul>
+        <li>元のブリーフ全文と全134件の原文: feed-full-export-2026-12-10（2026-11-18〜2026-12-10）</li>
+        <li>生成種別の実績内訳（134件）: generated 98件・fill 23件・agent 9件・idea 4件</li>
+        <li>カテゴリの実績（多い順）: 端末SAR 29件、端末アンテナ 18件、電波と健康 17件、SAR規制 14件</li>
+      </ul>
+    </div>
     <div id="feed"></div>
     <div class="empty" id="empty" style="display:none">該当するポストがありません。検索や絞り込みを変えてみてください。</div>
   </main>
@@ -165,6 +223,18 @@ const savedPw = sessionStorage.getItem('sarfeedpw'); if(savedPw) tryUnlock(saved
 
 function isBooked(id){ return Object.prototype.hasOwnProperty.call(bm.assign, id); }
 function render(){
+  const tv = document.getElementById('templateView');
+  if(tab==='template'){
+    tv.style.display='block';
+    document.getElementById('feed').innerHTML='';
+    document.getElementById('empty').style.display='none';
+    document.getElementById('pin').style.display='none';
+    document.getElementById('headtitle').textContent='テンプレート';
+    document.getElementById('countline').textContent='フィード風プロンプト・テンプレート（2026-12-10）';
+    ['new','old','like','book','del','template'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===tab));
+    return;
+  }
+  tv.style.display='none';
   let list = POSTS.filter(p=>{
     if(tab==='del'){ if(!deleted.has(p.id)) return false; }
     else if(deleted.has(p.id)) return false;
@@ -201,7 +271,7 @@ function render(){
       <div id="panel-${p.id}"></div>
     </div></article>`).join('');
   document.getElementById('bookcount').textContent = Object.keys(bm.assign).length?`(${Object.keys(bm.assign).length})`:'';
-  ['new','old','like','book','del'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===tab));
+  ['new','old','like','book','del','template'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===tab));
   document.getElementById('nav-book').classList.toggle('active', tab==='book');
   document.getElementById('nav-home').classList.toggle('active', tab!=='book');
 }
