@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARフィード — X風タイムライン</title>
+<style>
+:root{--bg:#000;--border:#2f3336;--text:#e7e9ea;--muted:#71767b;--accent:#1d9bf0;--hover:#080808;--chip:#16181c}
+@media (prefers-color-scheme: light){:root{--bg:#fff;--border:#eff3f4;--text:#0f1419;--muted:#536471;--hover:#f7f9f9;--chip:#eff3f4}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+#gate{max-width:380px;margin:14vh auto;padding:24px;text-align:center}
+#gate h1{font-size:24px} #gate p{color:var(--muted);font-size:14px;line-height:1.6}
+#gate input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:16px;margin:10px 0}
+#gate button{width:100%;padding:12px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#err{color:#f4212e;font-size:13px;min-height:18px}
+.layout{max-width:1265px;margin:0 auto;display:grid;grid-template-columns:250px 600px 350px;min-height:100vh}
+.left{position:sticky;top:0;height:100vh;padding:8px 12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.logo{font-size:28px;font-weight:800;padding:10px 12px}.logo span{color:var(--accent)}
+.navitem{display:flex;gap:14px;align-items:center;padding:11px 12px;border-radius:999px;font-size:17px;cursor:pointer;width:fit-content}
+.navitem:hover{background:var(--hover)} .navitem.active{font-weight:800}
+.colitem{padding:8px 12px;border-radius:12px;cursor:pointer;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.colitem:hover{background:var(--hover)} .colitem.active{font-weight:800;color:var(--accent)}
+.colitem .cnt{color:var(--muted);font-size:13px}
+.mini{font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:999px;padding:2px 8px;cursor:pointer;color:var(--muted)}
+.newcol{display:flex;gap:6px;padding:8px 12px}.newcol input{flex:1;min-width:0;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:7px 12px;color:var(--text)}
+.newcol button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:700}
+.profile{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;border:1px solid var(--border)}
+.pname{font-weight:700;font-size:15px}.phandle{color:var(--muted);font-size:14px}
+.center{border-right:1px solid var(--border);min-width:0}
+.chead{position:sticky;top:0;background:color-mix(in srgb, var(--bg) 82%, transparent);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid var(--border)}
+.chead h1{font-size:20px;margin:0;padding:14px 16px 6px}
+.tabs{display:flex}.tab{flex:1;text-align:center;padding:13px 0;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}.tab:hover{background:var(--hover)}.tab.active{color:var(--text);font-weight:800;box-shadow:inset 0 -3px 0 var(--accent)}
+.composer{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.composer input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:17px}
+.countline{padding:10px 16px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--border)}
+.pin{border-bottom:1px solid var(--border);padding:14px 16px;background:color-mix(in srgb, var(--accent) 5%, transparent)}
+.pin .pinlabel{color:var(--accent);font-size:13px;font-weight:700}.pin h3{margin:10px 0 4px;font-size:15px}.pin ul{margin:4px 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+.post{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)} .post:hover{background:var(--hover)}
+.pbody{flex:1;min-width:0}.pmeta{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.ptime{color:var(--muted);font-size:14px}.cat{color:var(--accent);font-size:13px;border:1px solid var(--border);padding:1px 8px;border-radius:999px}
+.kicker{color:var(--muted);font-size:13px;margin-top:2px}.title{font-weight:800;font-size:16px;line-height:1.35;margin:3px 0 4px}
+.text{font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.why{margin-top:10px;border:1px solid var(--border);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--muted);line-height:1.5}.why b{color:var(--text)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.stat{background:var(--chip);border-radius:12px;padding:8px 10px;min-width:110px}.stat .l{font-size:12px;color:var(--muted)}.stat .v{font-size:15px;font-weight:700;margin-top:2px}
+.actions{display:flex;gap:6px;max-width:440px;margin-top:8px;color:var(--muted)}
+.act{cursor:pointer;background:none;border:0;color:inherit;font-size:14px;padding:6px 10px;border-radius:999px}.act:hover{color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.act.liked{color:#f91880}.act.booked{color:var(--accent);font-weight:700}
+.bpanel{border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px}
+.bpanel label{display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer}
+.bpanel .row{display:flex;gap:6px;margin-top:8px}.bpanel input[type=text]{flex:1;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--text)}
+.bpanel button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.right{padding:8px 20px;position:sticky;top:0;height:100vh;overflow:auto}
+.search{width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:15px;outline:0}
+.card{border:1px solid var(--border);border-radius:16px;margin-top:16px;overflow:hidden}.card h2{font-size:18px;margin:0;padding:12px 16px 6px}
+.trend{padding:9px 16px;cursor:pointer}.trend:hover{background:var(--hover)}.trend .tc{font-size:13px;color:var(--muted)}.trend .tt{font-weight:700;font-size:15px}.trend .tn{font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;padding:12px 4px}
+@media(max-width:1020px){.layout{grid-template-columns:80px 1fr}.right{display:none}.navitem .lbl,.profile .pm2{display:none}}
+@media(max-width:560px){.layout{grid-template-columns:1fr}.left{display:none}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div style="font-size:40px">🐈‍⬛</div>
+  <h1>SARフィード</h1>
+  <p>パスワードを入れると、ブラウザの中でデータを復号して表示します。<br>（株統計と同じ暗号化ゲート方式）</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
+  <button onclick="unlock()">開く</button>
+  <div id="err"></div>
+</div>
+
+<div class="layout" id="app" style="display:none">
+  <aside class="left">
+    <div class="logo"><span>𝕏</span> SAR</div>
+    <div class="navitem active" id="nav-home" onclick="setTab('new')"><span>⌂</span><span class="lbl">ホーム（新しい順）</span></div>
+    <div class="navitem" id="nav-book" onclick="setTab('book')"><span>▭</span><span class="lbl">ブックマーク <span id="bookcount"></span></span></div>
+    <div style="padding:14px 12px 4px;font-weight:800;font-size:15px">コレクション</div>
+    <div id="collections"></div>
+    <div class="newcol"><input id="newcolname" placeholder="新しいコレクション"><button onclick="addCollection(document.getElementById('newcolname').value)">＋</button></div>
+    <p class="note" style="padding:4px 12px">コレクション名を押すと絞り込み。✎で名前変更、✕で削除（投稿自体は消えません）。</p>
+    <div class="profile"><div class="avatar">🐈‍⬛</div><div class="pm2"><div class="pname">ねこ</div><div class="phandle">@sar_feed</div></div></div>
+  </aside>
+
+  <main class="center">
+    <div class="chead"><h1 id="headtitle">ホーム</h1>
+      <div class="tabs">
+        <div class="tab active" id="tab-new" onclick="setTab('new')">新しい順</div>
+        <div class="tab" id="tab-old" onclick="setTab('old')">古い順</div>
+        <div class="tab" id="tab-like" onclick="setTab('like')">いいね済み</div>
+        <div class="tab" id="tab-book" onclick="setTab('book')">ブックマーク</div>
+        <div class="tab" id="tab-del" onclick="setTab('del')">削除済み</div>
+      </div>
+    </div>
+    <div class="composer"><div class="avatar">🐈‍⬛</div><input id="q" placeholder="SARフィードを検索…" oninput="syncSearch(this.value)"></div>
+    <div class="countline" id="countline"></div>
+    <article class="pin" id="pin">
+      <div class="pinlabel">📌 ピン留め ― 拾う基準は2層</div>
+      <h3>1層目：明宏が決めたブリーフ（指示文）</h3>
+      <ul>
+        <li>中心は携帯端末のSARと付随する内容（端末アンテナ、ファントム、測定、FDTD、出力制御、新しい周波数帯、規格・規制）</li>
+        <li>「最近」は投稿日から遡って1年以内だけ。古いもの・日付が確かめられないものは流さない</li>
+        <li>英語の情報は和訳して日本語で出す</li>
+        <li>基地局だけ・環境ばく露だけの話題は後回し。端末SARとのつながりが説明できるものを優先</li>
+        <li>出典は実在を確認できたものだけ、リンク付き</li>
+      </ul>
+      <h3>2層目：システム側の拾い方</h3>
+      <ul>
+        <li>情報源はライブのウェブ検索とページ読み取り、SNS、連携サービス、プロフィール・記憶・目標・過去の投稿。過去の投稿は重複回避にも使う</li>
+        <li>反応（ハート）や投稿について話した内容、直近のメインチャットの会話から作られる「好みの要約」も効く。単に読んだだけでは好みの証拠にはならない</li>
+        <li>外部サイトやRSSの転載ではなく、毎回まっさらから書き下ろす</li>
+      </ul>
+    </article>
+    <div id="feed"></div>
+    <div class="empty" id="empty" style="display:none">該当するポストがありません。検索や絞り込みを変えてみてください。</div>
+  </main>
+
+  <aside class="right">
+    <input class="search" id="q2" placeholder="検索" oninput="syncSearch(this.value)">
+    <div class="card"><h2>いまのトレンド ― SAR</h2><div id="trends"></div></div>
+    <div class="card"><h2>このサイトについて</h2>
+      <div style="padding:0 16px 14px;font-size:13.5px;line-height:1.65">
+        GitHub Pagesで公開し、投稿データは株統計と同じくAES-256-GCMで暗号化して置いています（復号はブラウザ内のみ）。<br>
+        新しい投稿は定期ジョブがフィードから取り込んで、新しい順の先頭に自動で追加します。<br>
+        ブックマークとコレクション、削除（非表示）は、このブラウザ（端末）ごとに保存されます。削除したポストは「削除済み」タブから復元できます。
+      </div>
+    </div>
+    <p class="note">最終更新: <span id="updated"></span></p>
+  </aside>
+</div>
+
+<script>
+let POSTS=[], tab='new', query='', cat='', colFilter=null; // colFilter: null=なし, 'none'=未分類, それ以外はcollection id
+const liked=new Set();
+let bm = loadBM();
+let deleted = loadDel();
+function loadDel(){ try{ return new Set(JSON.parse(localStorage.getItem('sarfeed_del_v1')||'[]')) }catch(e){ return new Set() } }
+function saveDel(){ localStorage.setItem('sarfeed_del_v1', JSON.stringify([...deleted])); }
+function loadBM(){ try{ return JSON.parse(localStorage.getItem('sarfeed_bm_v1')) || {collections:[], assign:{}} }catch(e){ return {collections:[], assign:{}} } }
+function saveBM(){ localStorage.setItem('sarfeed_bm_v1', JSON.stringify(bm)); }
+const slotJa={morning:'朝',midday:'昼',evening:'夕方',fill:'補充',adhoc:'単発'};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function mdLink(t){ return esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>'); }
+function b64(s){ const bin=atob(s); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+async function tryUnlock(pw){
+  const enc = await (await fetch('data.enc.json')).json();
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(enc.salt), iterations:200000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv)}, key, b64(enc.ct));
+  const data = JSON.parse(new TextDecoder().decode(plain));
+  POSTS = data.posts; POSTS.filter(p=>p.reaction==='like').forEach(p=>liked.add(p.id));
+  document.getElementById('updated').textContent = new Date(data.generated_at).toLocaleString('ja-JP');
+  sessionStorage.setItem('sarfeedpw', pw);
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='grid';
+  renderTrends(); renderCollections(); render();
+}
+async function unlock(){
+  const pw=document.getElementById('pw').value;
+  try{ await tryUnlock(pw); }catch(e){ document.getElementById('err').textContent='パスワードが違うか、データを開けませんでした。'; }
+}
+document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+const savedPw = sessionStorage.getItem('sarfeedpw'); if(savedPw) tryUnlock(savedPw).catch(()=>sessionStorage.removeItem('sarfeedpw'));
+
+function isBooked(id){ return Object.prototype.hasOwnProperty.call(bm.assign, id); }
+function render(){
+  let list = POSTS.filter(p=>{
+    if(tab==='del'){ if(!deleted.has(p.id)) return false; }
+    else if(deleted.has(p.id)) return false;
+    if(tab==='like' && !liked.has(p.id)) return false;
+    if(tab==='book' && !isBooked(p.id)) return false;
+    if(colFilter==='none' && !(isBooked(p.id) && (bm.assign[p.id]||[]).length===0)) return false;
+    if(colFilter && colFilter!=='none' && !((bm.assign[p.id]||[]).includes(colFilter))) return false;
+    if(cat && p.category!==cat) return false;
+    if(query){ const h=(p.title+p.body+p.category+p.kicker+p.why).toLowerCase(); if(!h.includes(query.toLowerCase())) return false; }
+    return true;
+  });
+  list = list.slice().sort((a,b)=> tab==='old' ? b.num-a.num : a.num-b.num); // num昇順=新しい順が既定
+  const colName = colFilter==='none' ? '未分類' : (colFilter ? (bm.collections.find(c=>c.id===colFilter)||{}).name : '');
+  document.getElementById('headtitle').textContent = colFilter ? ('コレクション: '+colName) : (tab==='book'?'ブックマーク': tab==='like'?'いいね済み': tab==='del'?'削除済み':'ホーム');
+  document.getElementById('countline').textContent = `全${POSTS.length}件中 ${list.length}件を表示（${tab==='old'?'古い順':'新しい順'}）` + (cat?` ・ カテゴリ: ${cat}`:'') + (colFilter?` ・ コレクション: ${colName}（再クリックで解除）`:'') + (query?` ・ 検索: "${query}"`:'');
+  document.getElementById('empty').style.display = list.length?'none':'block';
+  document.getElementById('pin').style.display = (!query && !cat && !colFilter && tab==='new') ? 'block':'none';
+  document.getElementById('feed').innerHTML = list.map(p=>`
+  <article class="post"><div class="avatar">${p.category.includes('Ideas')?'💡':'🐈‍⬛'}</div>
+    <div class="pbody">
+      <div class="pmeta"><span class="pname">SARフィード</span><span class="phandle">@sar_feed</span><span class="ptime">· ${p.date} ${slotJa[p.slot]||p.slot}</span><span class="cat">${esc(p.category)}</span></div>
+      <div class="kicker">${esc(p.kicker)}</div><div class="title">${esc(p.title)}</div>
+      <div class="text">${mdLink(p.body)}</div>
+      ${p.stats&&p.stats.length?`<div class="stats">${p.stats.map(s=>`<div class="stat"><div class="l">${esc(s.label)}</div><div class="v">${esc(s.value)}</div></div>`).join('')}</div>`:''}
+      <div class="why"><b>表示された理由</b>　${esc(p.why)}</div>
+      <div class="actions">
+        <button class="act ${liked.has(p.id)?'liked':''}" onclick="toggleLike('${p.id}')">♡ ${liked.has(p.id)?1:0}</button>
+        <button class="act ${isBooked(p.id)?'booked':''}" onclick="togglePanel('${p.id}')">▭ ブックマーク${(bm.assign[p.id]||[]).length?` (${(bm.assign[p.id]||[]).length})`:''}</button>
+        ${tab==='del'
+          ? `<button class="act" onclick="restorePost('${p.id}')">↩ 復元</button>`
+          : `<button class="act" onclick="deletePost('${p.id}')">🗑 削除</button>`}
+        <span class="act">#${p.num}</span>
+      </div>
+      <div id="panel-${p.id}"></div>
+    </div></article>`).join('');
+  document.getElementById('bookcount').textContent = Object.keys(bm.assign).length?`(${Object.keys(bm.assign).length})`:'';
+  ['new','old','like','book','del'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active', x===tab));
+  document.getElementById('nav-book').classList.toggle('active', tab==='book');
+  document.getElementById('nav-home').classList.toggle('active', tab!=='book');
+}
+function toggleLike(id){ liked.has(id)?liked.delete(id):liked.add(id); render(); }
+function deletePost(id){ if(!confirm('このポストを削除しますか？（「削除済み」タブから復元できます）')) return; deleted.add(id); saveDel(); render(); }
+function restorePost(id){ deleted.delete(id); saveDel(); render(); }
+function togglePanel(id){
+  const el=document.getElementById('panel-'+id);
+  if(el.innerHTML){ el.innerHTML=''; return; }
+  const cur = bm.assign[id]||[];
+  el.innerHTML = `<div class="bpanel">
+    <label><input type="checkbox" ${isBooked(id)?'checked':''} onchange="toggleBook('${id}', this.checked)"> ブックマークする（未分類でも可）</label>
+    ${bm.collections.map(c=>`<label><input type="checkbox" ${cur.includes(c.id)?'checked':''} onchange="toggleCol('${id}','${c.id}', this.checked)"> ${esc(c.name)}</label>`).join('')}
+    <div class="row"><input type="text" id="nc-${id}" placeholder="新しいコレクション名"><button onclick="addCollection(document.getElementById('nc-${id}').value, '${id}')">作成して入れる</button></div>
+  </div>`;
+}
+function toggleBook(id, on){ if(on){ if(!isBooked(id)) bm.assign[id]=[]; } else { delete bm.assign[id]; } saveBM(); renderCollections(); render(); togglePanelRefresh(id); }
+function toggleCol(id, cid, on){ if(!isBooked(id)) bm.assign[id]=[]; const a=bm.assign[id]; bm.assign[id]= on? [...new Set([...a, cid])] : a.filter(x=>x!==cid); saveBM(); renderCollections(); render(); togglePanelRefresh(id); }
+function togglePanelRefresh(id){ const el=document.getElementById('panel-'+id); if(el){ el.innerHTML=''; togglePanel(id); } }
+function addCollection(name, postId){
+  name=(name||'').trim(); if(!name) return;
+  const c={id:'c'+Date.now().toString(36), name}; bm.collections.push(c);
+  if(postId){ if(!isBooked(postId)) bm.assign[postId]=[]; bm.assign[postId]=[...new Set([...bm.assign[postId], c.id])]; }
+  saveBM(); renderCollections(); render(); if(postId) togglePanelRefresh(postId);
+  const inp=document.getElementById('newcolname'); if(inp) inp.value='';
+}
+function renameCollection(cid){ const c=bm.collections.find(x=>x.id===cid); if(!c) return; const n=prompt('コレクション名を変更', c.name); if(n && n.trim()){ c.name=n.trim(); saveBM(); renderCollections(); render(); } }
+function deleteCollection(cid){ if(!confirm('このコレクションを削除しますか？（投稿とブックマーク自体は残ります）')) return; bm.collections=bm.collections.filter(x=>x.id!==cid); Object.keys(bm.assign).forEach(k=>{ bm.assign[k]=bm.assign[k].filter(x=>x!==cid); }); if(colFilter===cid) colFilter=null; saveBM(); renderCollections(); render(); }
+function setColFilter(cid){ colFilter = (colFilter===cid? null : cid); if(colFilter) tab='book'; renderCollections(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function renderCollections(){
+  const counts={}; Object.values(bm.assign).forEach(a=>a.forEach(cid=>counts[cid]=(counts[cid]||0)+1));
+  const unclass = Object.keys(bm.assign).filter(k=>(bm.assign[k]||[]).length===0).length;
+  document.getElementById('collections').innerHTML =
+    `<div class="colitem ${colFilter==='none'?'active':''}" onclick="setColFilter('none')"><span>未分類</span><span class="cnt">${unclass}</span></div>` +
+    bm.collections.map(c=>`<div class="colitem ${colFilter===c.id?'active':''}"><span onclick="setColFilter('${c.id}')" style="flex:1">${esc(c.name)}</span><span class="cnt">${counts[c.id]||0}</span><button class="mini" onclick="renameCollection('${c.id}')">✎</button><button class="mini" onclick="deleteCollection('${c.id}')">✕</button></div>`).join('');
+}
+function setTab(t){ tab=t; if(t!=='book') colFilter=null; renderCollections(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function syncSearch(v){ query=v; document.getElementById('q').value=v; const q2=document.getElementById('q2'); if(q2) q2.value=v; render(); }
+function setCat(c){ cat=(cat===c?'':c); renderTrends(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function renderTrends(){
+  const counts={}; POSTS.forEach(p=>counts[p.category]=(counts[p.category]||0)+1);
+  document.getElementById('trends').innerHTML = Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div class="trend" onclick="setCat('${c.replace(/'/g,"\\'")}')"><div class="tc">カテゴリ${cat===c?' ・ 絞り込み中':''}</div><div class="tt">${esc(c)}</div><div class="tn">${n}件のポスト</div></div>`).join('');
+}
+</script>
+</body>
+</html>
